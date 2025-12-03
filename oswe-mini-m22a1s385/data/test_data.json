@@ -1,0 +1,27 @@
+[
+  {
+    "case_id": "happy-path-1",
+    "payload": {"user_id": "u1", "time": "2025-12-04T09:00:00Z", "idempotency_key": "k-1"},
+    "expected": {"code": 201}
+  },
+  {
+    "case_id": "duplicate-request",
+    "payload": {"user_id": "u1", "time": "2025-12-04T09:00:00Z", "idempotency_key": "k-1"},
+    "expected": {"code": 200, "message": "duplicate"}
+  },
+  {
+    "case_id": "provider-delayed",
+    "payload": {"user_id":"u2","time":"2025-12-04T10:00:00Z","mode":"delayed"},
+    "expected": {"code": 201, "max_latency_ms": 3000}
+  },
+  {
+    "case_id": "provider-error-retry",
+    "payload": {"user_id":"u3","time":"2025-12-04T11:00:00Z","mode":"error"},
+    "expected": {"code": 500, "retries": 3}
+  },
+  {
+    "case_id": "idempotency-missing",
+    "payload": {"user_id":"u4","time":"2025-12-04T12:00:00Z"},
+    "expected": {"code": 201}
+  }
+]
