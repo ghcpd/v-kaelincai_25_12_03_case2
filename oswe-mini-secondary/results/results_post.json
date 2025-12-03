@@ -1,0 +1,29 @@
+{
+  "results": [
+    {
+      "name": "test_healthy_path",
+      "result": "PASS",
+      "duration_s": 0.00042319297790527344
+    },
+    {
+      "name": "test_idempotency_key",
+      "result": "PASS",
+      "duration_s": 0.00019288063049316406
+    },
+    {
+      "name": "test_retry_with_backoff",
+      "result": "PASS",
+      "duration_s": 0.00038814544677734375
+    },
+    {
+      "name": "test_circuit_breaker_opens_after_threshold",
+      "result": "PASS",
+      "duration_s": 0.00025653839111328125
+    },
+    {
+      "name": "test_compensation_on_max_retries",
+      "result": "PASS",
+      "duration_s": 0.0002815723419189453
+    }
+  ]
+}
