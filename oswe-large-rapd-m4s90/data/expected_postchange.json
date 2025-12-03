@@ -1,0 +1,7 @@
+{
+  "healthy_immediate_success": {"status": "CONFIRMED"},
+  "idempotent_replay": {"status": "CONFIRMED"},
+  "pending_then_success": {"status": "CONFIRMED", "retries": ">=1"},
+  "provider_failure_compensation": {"status": "FAILED", "outbox_event": "APPOINTMENT_COMPENSATION"},
+  "circuit_breaker_timeout": {"status": "FAILED", "circuit_open_errors": ">=1"}
+}

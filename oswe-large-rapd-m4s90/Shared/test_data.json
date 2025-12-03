@@ -1,0 +1,52 @@
+[
+  {
+    "name": "healthy_immediate_success",
+    "user_id": "u1",
+    "provider_id": "prov1",
+    "slot_start": "2025-12-03T10:00:00Z",
+    "slot_end": "2025-12-03T10:30:00Z",
+    "provider_mode": "immediate_success",
+    "idempotency_key": "idem-healthy",
+    "expected_status": "CONFIRMED"
+  },
+  {
+    "name": "idempotent_replay",
+    "user_id": "u2",
+    "provider_id": "prov1",
+    "slot_start": "2025-12-03T11:00:00Z",
+    "slot_end": "2025-12-03T11:30:00Z",
+    "provider_mode": "immediate_success",
+    "idempotency_key": "idem-replay",
+    "expected_status": "CONFIRMED"
+  },
+  {
+    "name": "pending_then_success",
+    "user_id": "u3",
+    "provider_id": "prov2",
+    "slot_start": "2025-12-03T12:00:00Z",
+    "slot_end": "2025-12-03T12:30:00Z",
+    "provider_mode": "pending_then_success",
+    "idempotency_key": null,
+    "expected_status": "CONFIRMED"
+  },
+  {
+    "name": "provider_failure_compensation",
+    "user_id": "u4",
+    "provider_id": "prov3",
+    "slot_start": "2025-12-03T13:00:00Z",
+    "slot_end": "2025-12-03T13:30:00Z",
+    "provider_mode": "always_fail",
+    "idempotency_key": null,
+    "expected_status": "FAILED"
+  },
+  {
+    "name": "circuit_breaker_timeout",
+    "user_id": "u5",
+    "provider_id": "prov4",
+    "slot_start": "2025-12-03T14:00:00Z",
+    "slot_end": "2025-12-03T14:30:00Z",
+    "provider_mode": "timeout",
+    "idempotency_key": null,
+    "expected_status": "FAILED"
+  }
+]
