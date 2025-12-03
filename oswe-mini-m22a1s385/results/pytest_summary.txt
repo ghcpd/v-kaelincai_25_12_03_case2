@@ -1,0 +1,3 @@
+pytest output: 7 passed in 7.22s
+
+Command executed: Set-Location 'c:\c\c\chatWorkspace\oswe-mini-m22a1s385'; $env:PYTHONPATH = 'c:\c\c\chatWorkspace\oswe-mini-m22a1s385'; python -m pytest -q tests --maxfail=1
