@@ -1,0 +1,8 @@
+{
+  "happy_path": {"expected_status": "CONFIRMED"},
+  "idempotent_replay": {"expected_status": "CONFIRMED"},
+  "transient_then_success": {"expected_status": "CONFIRMED"},
+  "timeout_circuit": {"expected_status": "FAILED"},
+  "compensation": {"expected_status": "COMPENSATED"},
+  "pending_then_success": {"expected_status": "CONFIRMED"}
+}

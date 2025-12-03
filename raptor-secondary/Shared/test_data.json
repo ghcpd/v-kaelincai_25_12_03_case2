@@ -1,0 +1,56 @@
+[
+  {
+    "name": "happy_path",
+    "idempotency_key": "idem-happy-1",
+    "patient_id": "patient-123",
+    "provider_id": "provider-abc",
+    "timeslot": "2025-12-03T10:00:00Z",
+    "scenario": "immediate_success",
+    "metadata": {"phone": "+15551234567", "note": "standard"}
+  },
+  {
+    "name": "idempotent_replay",
+    "idempotency_key": "idem-replay-1",
+    "patient_id": "patient-456",
+    "provider_id": "provider-xyz",
+    "timeslot": "2025-12-03T11:00:00Z",
+    "scenario": "immediate_success",
+    "metadata": {"note": "replay"}
+  },
+  {
+    "name": "transient_then_success",
+    "idempotency_key": "idem-transient-1",
+    "patient_id": "patient-789",
+    "provider_id": "provider-abc",
+    "timeslot": "2025-12-03T12:00:00Z",
+    "scenario": "transient_failure_then_success",
+    "metadata": {"note": "retry"}
+  },
+  {
+    "name": "timeout_circuit",
+    "idempotency_key": "idem-timeout-1",
+    "patient_id": "patient-111",
+    "provider_id": "provider-abc",
+    "timeslot": "2025-12-03T13:00:00Z",
+    "scenario": "always_fail",
+    "metadata": {"note": "circuit"}
+  },
+  {
+    "name": "compensation",
+    "idempotency_key": "idem-comp-1",
+    "patient_id": "patient-222",
+    "provider_id": "provider-xyz",
+    "timeslot": "2025-12-03T14:00:00Z",
+    "scenario": "partial_failure_compensate",
+    "metadata": {"note": "compensate"}
+  },
+  {
+    "name": "pending_then_success",
+    "idempotency_key": "idem-pending-1",
+    "patient_id": "patient-333",
+    "provider_id": "provider-xyz",
+    "timeslot": "2025-12-03T15:00:00Z",
+    "scenario": "pending_then_success",
+    "metadata": {"note": "pending"}
+  }
+]
