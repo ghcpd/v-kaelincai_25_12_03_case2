@@ -1,0 +1,7 @@
+[
+  {"case":"healthy-appointment","user_id":"user-1","start_time":"2025-12-10T10:00:00Z","end_time":"2025-12-10T10:30:00Z"},
+  {"case":"idempotent-create","user_id":"user-2","start_time":"2025-12-11T12:00:00Z","end_time":"2025-12-11T12:30:00Z"},
+  {"case":"retry-scenario","user_id":"user-3","start_time":"2025-12-12T09:00:00Z","end_time":"2025-12-12T09:30:00Z"},
+  {"case":"circuit-breaker","user_id":"cb-user-0","start_time":"2025-12-12T10:00:00Z","end_time":"2025-12-12T10:15:00Z"},
+  {"case":"failure-compensation","user_id":"user-5","start_time":"2025-12-14T09:00:00Z","end_time":"2025-12-14T09:30:00Z"}
+]

@@ -1,0 +1,136 @@
+# Delivery — Greenfield Appointment System (v2)
+
+This summary collects architecture decisions, migration strategy, testing and acceptance criteria, log schema, and how to run the entire test harness.
+
+---
+
+## Lifecycle mapping (appointment-focused)
+
+- init: Client sends POST /appointments (idempotent) -> appointment written with status INIT and outbox event `APPOINTMENT.CREATED.v1` created
+- in-progress: background outbox worker reads events and calls downstream systems (calendar) -> on success appointment transitions to SCHEDULED
+- success: calendar confirmed -> appointment SCHEDULED/CONFIRMED -> outbox event to notify
+- failure: calendar fails repeatedly -> outbox exhausted -> appointment status set to FAILED -> compensation event `APPOINTMENT.FAILED.v1` created
+- cancellation: client PATCH /appointments with status CANCELLED -> appointment updated and outbox event to notify
+
+Crash points to watch:
+- Missing input validation (uncaught exceptions) -> validation prevents bad requests
+- Downstream timeout/exception -> mark failure, retry, or open circuit
+- Missing idempotency -> duplicate side-effects (solved by idempotency key mapping)
+- Unbounded retries -> outbox tries limit enforced; upon max retries, move to FAILED and emit compensation/cleanup
+
+---
+
+## Structured logging schema
+
+Each log entry should contain the following JSON fields:
+- request_id: "uuid"  // each request carry unique Request ID
+- appointment_id: "uuid" // when applicable
+- event: string // high-level event type (e.g., APPOINTMENT.CREATE.REQUESTED)
+- level: string // INFO/WARN/ERROR
+- timestamp: ISO8601
+- user_id: masked string // last 4 characters visible, rest masked
+- details: { ... } // free-form payload, avoid PII
+
+Example log (JSON):
+
+{
+  "request_id":"c87b8c8a-...",
+  "appointment_id":"...",
+  "event":"APPOINTMENT.CREATED.v1",
+  "level":"INFO",
+  "timestamp":"2025-12-03T14:37:00Z",
+  "user_id":"xxxxx-1234",
+  "details": {"start_time":"2025-12-10T10:00:00Z"}
+}
+
+Sensitive fields must be masked before writing to logs.
+
+---
+
+## Acceptance test plan (SLOs / Criteria)
+
+- Functional SLOs
+  - 100% of happy path create -> SCHEDULED with correct downstream calls in acceptance test
+  - Idempotent create: repeated calls with same idempotency key must return the same appointment id and not duplicate events
+
+- Reliability SLOs
+  - Worker retries: max_attempts configurable; after N attempts event is marked FAILED and compensation flows are triggered
+  - Circuit breaker: repeated downstream failures should open the circuit (observability alert)
+
+Acceptance criteria (Given/When/Then):
+- Given valid appointment payload and healthy downstreams
+  - When create is called
+  - Then appointment reaches SCHEDULED and notification is emitted; test asserts appointment status and outbox state
+
+- Given downstream transient errors (like 2 failed attempts then success)
+  - When worker is run multiple times
+  - Then event is eventually delivered and appointment is SCHEDULED
+
+- Given persistent downstream errors
+  - When worker exhausts retries
+  - Then appointment moves to FAILED and compensation event created and processed for notification
+
+---
+
+## Tests included (repeatable integration tests)
+
+1. Healthy path — create appointment -> pending outbox -> worker processes -> appointment SCHEDULED
+2. Idempotency — create twice with same key -> same appointment id
+3. Retry/backoff — calendar fails first N times then success -> worker eventually succeeds
+4. Circuit breaker — repeated failures cause circuit open; later calls are prevented
+5. Compensation/Saga — persistent failure triggers `APPOINTMENT.FAILED` and notification
+
+Each test includes observability assertions: outbox rows, tries counts, appointment status transitions.
+
+---
+
+## One-click test harness
+
+- Run the local runner from project root (oswe-mini-secondary):
+
+PowerShell:
+
+```powershell
+# From repo root
+cd oswe-mini-secondary
+python tests/run_local.py
+```
+
+Bash:
+
+```bash
+cd oswe-mini-secondary
+./run_local.sh
+```
+
+The runner writes results to `results/results_post.json` and `results/aggregated_metrics.json`.
+
+---
+
+## Migration / Cutover steps (recommended)
+
+1. Deploy v2 in shadow mode; replicate inputs to v2 but do not route production traffic
+2. Compare outputs and verify parity (reconciliation job)
+3. Enable small percentage canary read traffic to v2; monitor correctness & latencies
+4. Enable canary write traffic and validate side-effects and outbox publishing
+5. Full cutover and disable legacy
+
+Rollback paths:
+- If parity fails: disable v2 writes, continue to collect telemetry for postmortem
+
+---
+
+## Files I created under `oswe-mini-secondary`
+- src/store.py, src/app.py, src/worker.py
+- mocks/api_v2/calendar_mock.py, notification_mock.py
+- tests/test_integration.py (5 integration tests)
+- tests/run_local.py (one-click runner)
+- test_data.json, README.md, run_tests.sh, run_all.sh, run_all.ps1
+- results/* (test artifacts generated by runner)
+- design/greenfield_design.md
+- analysis/analysis_current_state.md
+- compare_report.md
+
+---
+
+End of deliverable. For next steps I can expand the prototype to a real microservice (docker, durable outbox, message bus, end-to-end tracing) or help craft infra / CI configurations for safe rollout.
