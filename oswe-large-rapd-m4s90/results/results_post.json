@@ -1,0 +1,10 @@
+{
+  "summary": "completed",
+  "events": {
+    "appointment_created": 5,
+    "appointment_confirmed": 2,
+    "idempotent_return": 1,
+    "appointment_failed_circuit_open": 2,
+    "appointment_failed": 1
+  }
+}
